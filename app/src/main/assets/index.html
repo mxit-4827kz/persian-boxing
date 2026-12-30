@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>مشت پهلوان: نبرد زورخانه</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Main Menu Screen -->
+  <div id="menu-screen" class="screen">
+    <div class="menu-header">
+      <div class="daric-pill">🪙 <span class="daric-count">۲۵۰</span> دریک</div>
+    </div>
+    <div class="menu-hero">
+      <div class="badge-sub">نبرد پهلوانی • سه‌بعدی آفلاین</div>
+      <h1 class="game-title">مشت پهلوان</h1>
+      <div class="game-subtitle">نبرد زورخانه — الهام‌گرفته از پوریای ولی</div>
+      <div class="menu-buttons">
+        <button id="btn-campaign" class="btn-primary">کمپین ۵ مرحله‌ای</button>
+        <button id="btn-quick" class="btn-secondary">مسابقه سریع</button>
+        <button id="btn-training" class="btn-secondary">تمرین کیسه بوکس</button>
+        <button id="btn-shop" class="btn-gold">فروشگاه پهلوانی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaign 5-Stage Screen -->
+  <div id="campaign-screen" class="screen hidden">
+    <div class="panel-top">
+      <h2>مسیر پهلوانی (۵ مرحله)</h2>
+      <div class="panel-actions">
+        <span class="daric-pill">🪙 <span class="daric-count">۲۵۰</span></span>
+        <button id="btn-campaign-back" class="btn-small">بازگشت</button>
+      </div>
+    </div>
+    <div id="campaign-grid" class="campaign-grid"></div>
+  </div>
+
+  <!-- RTL Persian Shop Screen -->
+  <div id="shop-screen" class="screen hidden">
+    <div class="panel-top">
+      <h2>فروشگاه زورخانه</h2>
+      <div class="panel-actions">
+        <span class="daric-pill">🪙 <span class="daric-count">۲۵۰</span> دریک</span>
+        <button id="btn-shop-back" class="btn-small">بازگشت</button>
+      </div>
+    </div>
+    <div class="shop-tabs">
+      <button class="shop-tab active" data-tab="upgrades">ارتقای توان</button>
+      <button class="shop-tab" data-tab="skins">پوسته پهلوان</button>
+      <button class="shop-tab" data-tab="gloves">دستکش‌ها</button>
+      <button class="shop-tab" data-tab="shorts">شورت زورخانه‌ای</button>
+    </div>
+    <div id="shop-items" class="shop-grid"></div>
+    <div id="shop-toast" class="toast"></div>
+  </div>
+
+  <!-- In-Game RTL Persian HUD + Touch Controls -->
+  <div id="hud-overlay" class="hud hidden">
+    <div class="hud-top">
+      <div class="fighter-hud player-side">
+        <div class="hud-name">پهلوان آرمین</div>
+        <div class="bar-track hp-track"><div id="player-hp-fill" class="bar-fill hp-player"></div></div>
+        <div class="sub-bars">
+          <div class="bar-track stam-track"><div id="player-stam-fill" class="bar-fill stam-fill"></div></div>
+          <div class="bar-track rage-track"><div id="player-rage-fill" class="bar-fill rage-fill"></div></div>
+        </div>
+        <div class="bar-labels"><span>استقامت</span><span>خشم پوریایی</span></div>
+      </div>
+
+      <div class="hud-center">
+        <div id="stage-label" class="stage-label">زورخانه سنتی</div>
+        <div id="round-timer" class="round-timer">3:00</div>
+        <div id="round-num" class="round-num">راند ۱/۳</div>
+        <div class="score-row">
+          <span>امتیاز: <b id="hud-score">0</b></span>
+          <span>🪙 <b id="hud-darics">250</b></span>
+        </div>
+      </div>
+
+      <div id="enemy-hp-box" class="fighter-hud enemy-side">
+        <div id="enemy-name" class="hud-name">ببر مازندران</div>
+        <div class="bar-track hp-track"><div id="enemy-hp-fill" class="bar-fill hp-enemy"></div></div>
+        <div class="hud-controls-top">
+          <button id="btn-mute" class="icon-btn" title="صدا">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="توقف">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Callout Banner (Combo / Counter / Knockdown) -->
+    <div id="combat-callout" class="callout"></div>
+
+    <!-- Large Snappy Touch Zones -->
+    <div class="touch-zones">
+      <div id="touch-left" class="touch-zone left-zone">
+        <div class="touch-hint">دفاع (نگه‌دار)<br><small>کشیدن چپ/راست: جا خالی</small></div>
+      </div>
+      <button id="btn-special" class="btn-special">
+        <span>🔥 ضربه پوریایی</span>
+      </button>
+      <div id="touch-right" class="touch-zone right-zone">
+        <div class="touch-hint">لمس: جَب • نگه‌دار: هوک<br><small>کشیدن بالا: آپرکات</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="modal hidden">
+    <div class="modal-card">
+      <h2>توقف نبرد</h2>
+      <button id="btn-resume" class="btn-primary">ادامه مبارزه</button>
+      <button id="btn-quit" class="btn-secondary">بازگشت به منو</button>
+    </div>
+  </div>
+
+  <!-- Match Result Overlay -->
+  <div id="result-overlay" class="modal hidden">
+    <div class="modal-card">
+      <h2 id="result-title">پیروزی پهلوانی!</h2>
+      <p id="result-reason" class="result-reason"></p>
+      <div class="result-stats">
+        <div>امتیاز: <b id="result-score">0</b></div>
+        <div>پاداش: <b id="result-darics" class="gold-text">+0 دریک</b></div>
+      </div>
+      <div class="result-btns">
+        <button id="btn-next-stage" class="btn-gold hidden">مرحله بعدی</button>
+        <button id="btn-rematch" class="btn-primary">مبارزه مجدد</button>
+        <button id="btn-result-menu" class="btn-secondary">منوی اصلی</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Offline Scripts Only (Zero CDN) -->
+  <script src="js/three.min.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/arenas.js"></script>
+  <script src="js/postfx.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

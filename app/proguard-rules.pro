@@ -1,0 +1,2 @@
+-keep class com.persian.boxing.** { *; }
+-keepattributes *Annotation*
